@@ -12,17 +12,49 @@
     <Mode name = "Angle" aux = "5" value = "1100"/>
     <Mode name = "Horizon" aux = "5" value = "1200"/>
     <Mode name = "PSAS" aux = "5" value = "1300"/>
+    <Mode name = "RTH" aux = "9" value = "1100"/>
+    <Mode name = "ALT HOLD" aux = "9" value = "1200"/>
+    <Mode name = "POS HOLD" aux = "9" value = "1300"/>
+    <Mode name = "NAV OFF" aux = "9" value = "900"/>
     <Mode name = "Passthru" aux = "5" value = "1400"/>
     <Mode name = "AoA on" aux = "6" value = "2000"/>
     <Mode name = "AoA off" aux = "6" value = "1000"/>
     <Mode name = "Trim off" aux = "7" value = "1000"/>
     <Mode name = "Trim hold" aux = "7" value = "1500"/>
     <Mode name = "Trim adj" aux = "7" value = "2000"/>
-    <Mode name = "RTH" aux = "9" value = "1100"/>
-    <Mode name = "ALT HOLD" aux = "9" value = "1200"/>
-    <Mode name = "POS HOLD" aux = "9" value = "1300"/>
-    <Mode name = "NAV OFF" aux = "9" value = "900"/>
   </Modes>
+  <Menu name="Betaflight">
+    <Item label="Throw plane" mode="ThrowPlane" />
+    <Separator/>
+    <Submenu name="Arming">
+      <Item label="Arm" mode="Arm" />
+      <Item label="Disarm" mode="Disarm" />
+    </Submenu>
+    <Submenu name="Auto launch">
+      <Item label="Launch on" mode="Launch on" />
+      <Item label="Launch off" mode="Launch off" />
+    </Submenu>
+    <Submenu name="Modes">
+      <Item label="Acro" mode="Acro" />
+      <Item label="Angle" mode="Angle" />
+      <Item label="Horizon" mode="Horizon" />
+      <Item label="PSAS" mode="PSAS" />
+      <Item label="Passthru" mode="Passthru" />
+    </Submenu>
+    <Submenu name="Autopilot">
+      <Item label="RTH" mode="RTH" />
+      <Item label="ALT HOLD" mode="ALT HOLD" />
+      <Item label="POS HOLD" mode="POS HOLD" />
+      <Item label="NAV OFF" mode="NAV OFF" />
+    </Submenu>
+    <Submenu name="Trimming assistant">
+      <Item label="Trim off" mode="Trim off" />
+      <Item label="Trim hold" mode="Trim hold" />
+      <Item label="Trim adj" mode="Trim adj" />
+    </Submenu>
+    <Separator/>
+    <Item label="Restart SITL" mode="RestartSITL" />
+  </Menu>
   <Input>
     <Control name = "throttle" aux = "0"/>
     <Control name = "stick_roll" aux = "1" />

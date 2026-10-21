@@ -103,7 +103,6 @@ struct TPlaneControl {
 };
 
 struct TSetupRC {
-    std::vector <std::string> ModeNames;
     std::map <std::string, TModeRC> Modes;
     std::map <std::string, TControlRC> Controls;
 };
@@ -116,9 +115,12 @@ struct TLaunchParams {
 
 typedef std::map <std::string, TServoControl> TServoControls;
 class CXmlSetup {
+    pugi::xml_document spXMLDOM;
+    pugi::xml_node pRoot;
 public:
     CXmlSetup(void);
     ~CXmlSetup(void);
+    pugi::xml_node getMenu();
     std::string sitl_ip_address;
     TSetupRC SetupRC;
     TServoControls ServoControls;

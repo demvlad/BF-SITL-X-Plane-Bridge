@@ -45,7 +45,7 @@ PLUGIN_API void XPluginDisable(void)
 {
 }
 
-float floop_cb(float elapsed1, float elapsed2, int ctr, void* refcon)
+static float floop_cb(float elapsed1, float elapsed2, int ctr, void* refcon)
 {
     if (betaFlightLink == NULL || xplaneAdapter == NULL) {
         return 0.0f;
@@ -58,7 +58,7 @@ float floop_cb(float elapsed1, float elapsed2, int ctr, void* refcon)
     return -1.0f;
 }
 
-void InitFlightLoop(void)
+static void InitFlightLoop(void)
 {
     XPLMCreateFlightLoop_t params;
     params.structSize = sizeof(XPLMCreateFlightLoop_t);
@@ -69,30 +69,69 @@ void InitFlightLoop(void)
     XPLMScheduleFlightLoop(loopId, -1, true);
 }
 
-void menu_handler(void *in_menu_ref, void *in_item_ref)
+static std::vector<std::string> gStringPool;
+static void menu_handler(void *in_menu_ref, void *in_item_ref)
 {
-    if (!strcmp((char*)in_item_ref, "Restart SITL")) {
+    unsigned int actionIdx = (unsigned int)in_item_ref;
+    const char* action = gStringPool[actionIdx].c_str();
+    if (!strcmp(action, "RestartSITL")) {
         betaFlightLink->Restart();
-    } else if (!strcmp((char*)in_item_ref, "Launch plane")) {
+    } else if (!strcmp(action, "ThrowPlane")) {
         xplaneAdapter->planeLaunch();
     } else {
-        betaFlightLink->setMode((char*)in_item_ref);
+        betaFlightLink->setMode(action);
     }
 }
 
-void CreateBetaflightMenu()
+static size_t poolString(const std::string& s)
 {
-    int menu_container_idx = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "Betaflight", 0, 0);
-    XPLMMenuID menu_id = XPLMCreateMenu("SITL", XPLMFindPluginsMenu(), menu_container_idx, menu_handler, NULL);
-    XPLMAppendMenuItem(menu_id, "Launch plane", (void *)"Launch plane", 1);
-    XPLMAppendMenuSeparator(menu_id);
-    for (std::size_t i = 0; i < setupData->SetupRC.ModeNames.size(); ++i) {
-        const char *name = setupData->SetupRC.ModeNames[i].c_str();
-        XPLMAppendMenuItem(menu_id, name, (void*)name, 1);
-    }
+    gStringPool.push_back(s);
+    return gStringPool.size() - 1;
+}
 
-    XPLMAppendMenuSeparator(menu_id);
-    XPLMAppendMenuItem(menu_id, "Restart SITL", (void *)"Restart SITL", 1);
+static void buildMenu(const pugi::xml_node& node, XPLMMenuID parentMenu)
+{
+    for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
+        const std::string name = child.name();
+        if (name == "Item") {
+            const char* label = child.attribute("label").as_string("");
+            size_t actionIdx = poolString(child.attribute("mode").as_string(""));
+            if (*label) {
+                XPLMAppendMenuItem(parentMenu, label, (void*)actionIdx, 1);
+            }
+        } else if (name == "Separator") {
+            XPLMAppendMenuSeparator(parentMenu);
+        } else if (name == "Submenu") {
+            const char* subName = child.attribute("name").as_string("");
+            if (!*subName) {
+                continue;
+            }
+
+            int idx = XPLMAppendMenuItem(parentMenu, subName, NULL, 1);
+
+            XPLMMenuID subMenu = XPLMCreateMenu(
+                subName,
+                parentMenu,
+                idx,
+                menu_handler,
+                NULL
+            );
+            if (!subMenu) {
+                continue;
+            }
+
+            buildMenu(child, subMenu);
+        }
+    }
+}
+
+static void CreateBetaflightMenu()
+{
+    pugi::xml_node menu = setupData->getMenu();
+    const char *menuName = menu.attribute("name").as_string("Betaflight");
+    int menu_container_idx = XPLMAppendMenuItem(XPLMFindPluginsMenu(), menuName, 0, 0);
+    XPLMMenuID rootMenu = XPLMCreateMenu("SITL", XPLMFindPluginsMenu(), menu_container_idx, menu_handler, NULL);
+    buildMenu(menu, rootMenu);
 }
 
 PLUGIN_API int XPluginEnable(void)

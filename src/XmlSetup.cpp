@@ -14,10 +14,8 @@ CXmlSetup::CXmlSetup(void)
     strcat(FileNamePath, "Betaflight-SITL");
     strcat(FileNamePath, XPLMGetDirectorySeparator());
     strcat(FileNamePath, "setup.xml");
-    pugi::xml_document spXMLDOM;
     pugi::xml_parse_result result = spXMLDOM.load_file(FileNamePath);
 
-    pugi::xml_node pRoot;
     pRoot = spXMLDOM.child("setup");
 
     pugi::xml_node pModes = pRoot.child("Modes");
@@ -26,7 +24,6 @@ CXmlSetup::CXmlSetup(void)
         unsigned short aux = mode.attribute("aux").as_uint();
         unsigned short value = mode.attribute("value").as_uint(1000);
         SetupRC.Modes[name] = TModeRC(name, aux, value);
-        SetupRC.ModeNames.push_back(name);
     }
 
     pugi::xml_node pControls = pRoot.child("Input");
@@ -52,12 +49,17 @@ CXmlSetup::CXmlSetup(void)
     LaunchParams.pitch_deg = 30.0f;
     LaunchParams.throwAccelX = 5.0f;
     LaunchParams.throwTime = 2.0f;
-    pugi::xml_node launch = pRoot.child("Launch");
+    pugi::xml_node launch = pRoot.child("ThrowPlane");
     if (sitl) {
         LaunchParams.pitch_deg = launch.attribute("pitch").as_float(LaunchParams.pitch_deg);
         LaunchParams.throwAccelX = launch.attribute("accel_x").as_float(LaunchParams.throwAccelX);
         LaunchParams.throwTime = launch.attribute("time").as_float(LaunchParams.throwTime);
     }
+}
+
+pugi::xml_node CXmlSetup::getMenu()
+{
+    return pRoot.child("Menu");
 }
 
 CXmlSetup::~CXmlSetup(void)

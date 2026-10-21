@@ -62,7 +62,16 @@ The *setup.xml* (release/Aircraft/Extra Aircraft/Wing640/plugins/Betaflight-SITL
 You can change some settings for yours fly wing airplane in this setup file.
 
 The ***"Modes"*** section contains flight modes setup: Arm, Manual, Angle, Passthru, PSAS. The Acro is default.
-You can write in this section rc channels numbers and RC value to On flight mode. The X-Plane uses modes names to create Plugins->Betaflight menu.
+You can write in this section rc channels numbers and RC value to On flight mode.
+
+The ***"Menu"*** section contains X-Plane plugins menu builds info. The menu can include menu items (***Item***), submenu (***Submenu***), separators (***Separator***).
+Every Item contains label and mode properties. The label is menu items text. The mode is modes name from ***Modes*** section.
+Also, the menu can include special items:
+mode="ThrowPlane" - throw plane for launch
+mode="RestartSITL" - reset BF plugin before SITL run repeate (without full restart X-Plane program)
+
+The special ThrowPlane mode menu action throws plane like manual launch.
+The ***Launch*** xml section contains throw parameters: *pitch*, *accel_x*, *time* - the throw pitch [deg], push accel [g units], push time [sec].
 
 The ***"Input"*** section contains RC input settings. You should write rc aux channel numbers for *"throttle"*, *"stick_pitch"*, *"stick_roll"* controls.
 You can add *"stick_yaw"* row into this section if yours plane has rudder or 2-motors differencial control.
@@ -73,10 +82,6 @@ You can add *"elevator"*, *"rudder"* or *"motor2"* row if yours plane has these 
 The ***SITL*** section is optional. Some WSL configurations pass incorrect IP address (Windows IP instead of WSL IP) to Windows host and X-Plane plugin can not answer on SITL request.
 The SITL does not connect to X-Plane by this reason. In this case set WSL IP directly to *ip_address* parameter of ***SITL*** section.
 Use ifconfig command in the WSL Ubuntu to get correct WSL IP address.
-
-Since 3.0 release, the X-Plane bridge creates "Launch" item in the Betaflight menu. This action throws plane like manual launch.
-The ***Launch*** xml section contains throw parameters: *pitch*, *accel_x*, *time* - the throw pitch [deg], push accel [g units], push time [sec].
-
 
 # Run X-Plane airplane model by using SITL control
 1. Run X-Plane and select Wing640 model. Start flight.

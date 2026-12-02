@@ -58,20 +58,11 @@ If yours airplane has other controls (elevator, rudder, 2-motors) you need to cr
 You can copy "plugins" directory into your X-Plane model to use this Betaflight SITL bridge.
 
 
-The *setup.xml* (release/Aircraft/Extra Aircraft/Wing640/plugins/Betaflight-SITL/setup.xml) file contains setup follow my SITL/cli_setup_example.txt diff file.
+The *setup.xml* (release/Aircraft/Extra Aircraft/Wing640/plugins/Betaflight-SITL/setup.xml) file contains setup follow my SITL/cli_two_motors.txt diff file.
 You can change some settings for yours fly wing airplane in this setup file.
 
 The ***"Modes"*** section contains flight modes setup: Arm, Manual, Angle, Passthru, PSAS. The Acro is default.
 You can write in this section rc channels numbers and RC value to On flight mode.
-
-The ***"Menu"*** section contains X-Plane plugins menu builds info. The menu can include menu items (***Item***), submenu (***Submenu***), separators (***Separator***).
-Every Item contains label and mode properties. The label is menu items text. The mode is modes name from ***Modes*** section.
-Also, the menu can include special items:
-mode="ThrowPlane" - throw plane for launch
-mode="RestartSITL" - reset BF plugin before SITL run repeate (without full restart X-Plane program)
-
-The special ThrowPlane mode menu action throws plane like manual launch.
-The ***Launch*** xml section contains throw parameters: *pitch*, *accel_x*, *time* - the throw pitch [deg], push accel [g units], push time [sec].
 
 The ***"Input"*** section contains RC input settings. You should write rc aux channel numbers for *"throttle"*, *"stick_pitch"*, *"stick_roll"* controls.
 You can add *"stick_yaw"* row into this section if yours plane has rudder or 2-motors differencial control.
@@ -82,6 +73,28 @@ You can add *"elevator"*, *"rudder"* or *"motor2"* row if yours plane has these 
 The ***SITL*** section is optional. Some WSL configurations pass incorrect IP address (Windows IP instead of WSL IP) to Windows host and X-Plane plugin can not answer on SITL request.
 The SITL does not connect to X-Plane by this reason. In this case set WSL IP directly to *ip_address* parameter of ***SITL*** section.
 Use ifconfig command in the WSL Ubuntu to get correct WSL IP address.
+
+The ***"Menu"*** section contains X-Plane plugins menu builds info. The menu can include menu items (***Item***), submenu (***Submenu***), separators (***Separator***).
+Every Item contains the next properties:
+- *label*
+- *mode*
+- *reference*
+- *description*
+
+The *label* is menu items text.
+The *mode* is modes name from ***Modes*** section.
+The *reference* is a path to X-Plane command (like "Betaflight/some_command").
+The *description* is the full commands description, what you will see in the X-Plane Keyboard setup.
+You can assign hot key for menu item in the X-Plane keyboard setup by using reference path.
+
+
+Also, the menu can include special items:
+mode="ThrowPlane" - throw plane for launch
+mode="RestartSITL" - reset BF plugin before SITL run repeate (without full restart X-Plane program)
+
+The special ThrowPlane mode menu action throws plane like manual launch.
+The ***Launch*** xml section contains throw parameters: *pitch*, *accel_x*, *time* - the throw pitch [deg], push accel [g units], push time [sec].
+
 
 # Run X-Plane airplane model by using SITL control
 1. Run X-Plane and select Wing640 model. Start flight.
@@ -96,7 +109,12 @@ Use ifconfig command in the WSL Ubuntu to get correct WSL IP address.
 3. Go to X-Plane "plugins" menu. By using this menu you can Arm/Disarm (set throttle to idle before) SITL and select flight mode.
 
 ![X-Plane Menu](/images/SITL_XPlane_Menu.jpg)
-4. Let's fly!
+
+4. Tune hot keys for Betaflight menu actions to use it quickly without opening the menu
+
+![X-Plane Menu](/images/XPlane-keyboard-setup.jpg)
+
+5. Let's fly!
 
 You can use [Betaflight configurator](https://app.betaflight.com/) during simulation to check RC channels, flight modes state and Arm disabled flags.
 Look at ["SITL setup"](#sitl-setup) manual above.
@@ -117,5 +135,3 @@ X-Plane Datarefs: https://developer.x-plane.com/datarefs/
 Plane maker manual: https://developer.x-plane.com/manuals/planemaker/
 
 INAV-X-Plane-HITL: https://github.com/RomanLut/INAV-X-Plane-HITL, Thank's for start point my project.
-
-

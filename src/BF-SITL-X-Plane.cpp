@@ -69,24 +69,24 @@ static void InitFlightLoop(void)
     XPLMScheduleFlightLoop(loopId, -1, true);
 }
 
-static std::vector<std::string> gStringPool;
-static void menu_handler(void *in_menu_ref, void *in_item_ref)
+static std::map<XPLMCommandRef, std::string> gCommands;
+int CommandHandler(XPLMCommandRef inCommand, XPLMCommandPhase inPhase, void *inRefcon)
 {
-    unsigned int actionIdx = (unsigned int)in_item_ref;
-    const char* action = gStringPool[actionIdx].c_str();
-    if (!strcmp(action, "RestartSITL")) {
-        betaFlightLink->Restart();
-    } else if (!strcmp(action, "ThrowPlane")) {
-        xplaneAdapter->planeLaunch();
-    } else {
-        betaFlightLink->setMode(action);
+    if (inPhase != xplm_CommandBegin) {
+        return 1;
     }
-}
 
-static size_t poolString(const std::string& s)
-{
-    gStringPool.push_back(s);
-    return gStringPool.size() - 1;
+    if (gCommands.count(inCommand) > 0) {
+        const char*  command = gCommands[inCommand].c_str();
+        if (!strcmp(command, "RestartSITL")) {
+            betaFlightLink->Restart();
+        } else if (!strcmp(command, "ThrowPlane")) {
+            xplaneAdapter->planeLaunch();
+        } else {
+            betaFlightLink->setMode(command);
+        }
+    }
+    return 1;
 }
 
 static void buildMenu(const pugi::xml_node& node, XPLMMenuID parentMenu)
@@ -94,10 +94,15 @@ static void buildMenu(const pugi::xml_node& node, XPLMMenuID parentMenu)
     for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
         const std::string name = child.name();
         if (name == "Item") {
+            const char* mode = child.attribute("mode").as_string("");
             const char* label = child.attribute("label").as_string("");
-            size_t actionIdx = poolString(child.attribute("mode").as_string(""));
-            if (*label) {
-                XPLMAppendMenuItem(parentMenu, label, (void*)actionIdx, 1);
+            const char* description = child.attribute("description").as_string(label);
+            const char* commandPath = child.attribute("reference").as_string("");
+            if (*mode && *label && *commandPath) {
+                XPLMCommandRef cmd = XPLMCreateCommand(commandPath, description);
+                XPLMRegisterCommandHandler(cmd, CommandHandler, 1, NULL);
+                XPLMAppendMenuItemWithCommand(parentMenu, label, cmd);
+                gCommands[cmd] = mode;
             }
         } else if (name == "Separator") {
             XPLMAppendMenuSeparator(parentMenu);
@@ -113,7 +118,7 @@ static void buildMenu(const pugi::xml_node& node, XPLMMenuID parentMenu)
                 subName,
                 parentMenu,
                 idx,
-                menu_handler,
+                NULL,
                 NULL
             );
             if (!subMenu) {
@@ -130,7 +135,7 @@ static void CreateBetaflightMenu()
     pugi::xml_node menu = setupData->getMenu();
     const char *menuName = menu.attribute("name").as_string("Betaflight");
     int menu_container_idx = XPLMAppendMenuItem(XPLMFindPluginsMenu(), menuName, 0, 0);
-    XPLMMenuID rootMenu = XPLMCreateMenu("SITL", XPLMFindPluginsMenu(), menu_container_idx, menu_handler, NULL);
+    XPLMMenuID rootMenu = XPLMCreateMenu("SITL", XPLMFindPluginsMenu(), menu_container_idx, NULL, NULL);
     buildMenu(menu, rootMenu);
 }
 

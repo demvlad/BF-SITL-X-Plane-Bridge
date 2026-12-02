@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <setup>
-<!--
-  <SITL ip_address="172.24.237.40"/>
--->
+  <SITL ip_address="172.18.229.218"/>
+  <Input>
+    <Control name = "throttle" aux = "0"/>
+    <Control name = "stick_roll" aux = "1" />
+    <Control name = "stick_pitch" aux = "2" />
+    <Control name = "stick_yaw" aux = "3" />
+  </Input>
+  <Output>
+    <Control name = "motor1" servo = "0"/>
+    <Control name = "aileron_left" servo = "2"/>
+    <Control name = "aileron_right" servo = "3" />
+    <Control name = "rudder" servo = "4" />
+  </Output>
   <Modes>
     <Mode name = "Arm" aux = "4" value = "2000"/>
     <Mode name = "Disarm" aux = "4" value = "1000"/>
     <Mode name = "Launch on" aux = "8" value = "2000"/>
     <Mode name = "Launch off" aux = "8" value = "900"/>
-    <Mode name = "Acro" aux = "5" value = "900"/>
+    <Mode name = "Acro" value = "900"/>
     <Mode name = "Angle" aux = "5" value = "1100"/>
     <Mode name = "Horizon" aux = "5" value = "1200"/>
     <Mode name = "PSAS" aux = "5" value = "1300"/>
@@ -23,48 +33,41 @@
     <Mode name = "Trim hold" aux = "7" value = "1500"/>
     <Mode name = "Trim adj" aux = "7" value = "2000"/>
   </Modes>
-  <Menu name="Betaflight">
-    <Item label="Throw plane" mode="ThrowPlane" />
+  <Menu name="SITL">
+    <Item label="Throw plane" mode="ThrowPlane" reference="Betaflight/PlaneControl/throw" description="Throw plane for launch" />
     <Separator/>
     <Submenu name="Arming">
-      <Item label="Arm" mode="Arm" />
-      <Item label="Disarm" mode="Disarm" />
+      <Item label="Arm" mode="Arm" reference="Betaflight/Arming/On" description="Arm"  />
+      <Item label="Disarm" mode="Disarm" reference="Betaflight/Arming/Off" description="Disarm" />
     </Submenu>
     <Submenu name="Auto launch">
-      <Item label="Launch on" mode="Launch on" />
-      <Item label="Launch off" mode="Launch off" />
+      <Item label="Launch on" mode="Launch on" reference="Betaflight/AutoLaunch/on" description="Turn launch assistant on" />
+      <Item label="Launch off" mode="Launch off" reference="Betaflight/AutoLaunch/off" description="Turn launch assistant off" />
     </Submenu>
     <Submenu name="Modes">
-      <Item label="Acro" mode="Acro" />
-      <Item label="Angle" mode="Angle" />
-      <Item label="Horizon" mode="Horizon" />
-      <Item label="PSAS" mode="PSAS" />
-      <Item label="Passthru" mode="Passthru" />
+      <Item label="Acro" mode="Acro" reference="Betaflight/FlightMode/acro" description="Acro mode" />
+      <Item label="Angle" mode="Angle" reference="Betaflight/FlightMode/angle" description="Angle mode" />
+      <Item label="Horizon" mode="Horizon" reference="Betaflight/FlightMode/horizon" description="Horizon mode" />
+      <Item label="PSAS" mode="PSAS" reference="Betaflight/FlightMode/psas" description="PSAS mode" />
+      <Item label="Passthru" mode="Passthru" reference="Betaflight/FlightMode/passthru"  description="Passthru mode" />
     </Submenu>
     <Submenu name="Autopilot">
-      <Item label="RTH" mode="RTH" />
-      <Item label="ALT HOLD" mode="ALT HOLD" />
-      <Item label="POS HOLD" mode="POS HOLD" />
-      <Item label="NAV OFF" mode="NAV OFF" />
+      <Item label="RTH" mode="RTH" reference="Betaflight/Autopilot/rth" description="Return to home" />
+      <Item label="ALT HOLD" mode="ALT HOLD" reference="Betaflight/Autopilot/alt_hold" description="Altitude hold mode" />
+      <Item label="POS HOLD" mode="POS HOLD" reference="Betaflight/Autopilot/pos_hold" description="Position hold mode (loiter)" />
+      <Item label="NAV OFF" mode="NAV OFF" reference="Betaflight/Autopilot/off" description="Turn navigation off" />
+    </Submenu>
+    <Submenu name="AoA limiter">
+      <Item label="On" mode="AoA on" reference="Betaflight/AoA_limiter/on" description="Turn AoA limiter On" />
+      <Item label="Off" mode="AoA off" reference="Betaflight/AoA_limiter/off" description="Turn AoA limiter Off" />
     </Submenu>
     <Submenu name="Trimming assistant">
-      <Item label="Trim off" mode="Trim off" />
-      <Item label="Trim hold" mode="Trim hold" />
-      <Item label="Trim adj" mode="Trim adj" />
+      <Item label="Trim adj" mode="Trim adj" reference="Betaflight/Trimming/adjustment" description="Activate PSAS trimming assistant" />
+      <Item label="Trim hold" mode="Trim hold" reference="Betaflight/Trimming/hold" description="Hold trimming state" />
+      <Item label="Trim off" mode="Trim off" reference="Betaflight/Trimming/off" description="Turn trimming off" />
     </Submenu>
     <Separator/>
-    <Item label="Restart SITL" mode="RestartSITL" />
+    <Item label="Restart SITL" mode="RestartSITL"  reference="Betaflight/SITL/restart" description="Restart SITL" />
   </Menu>
-  <Input>
-    <Control name = "throttle" aux = "0"/>
-    <Control name = "stick_roll" aux = "1" />
-    <Control name = "stick_pitch" aux = "2" />
-    <Control name = "stick_yaw" aux = "3" />
-  </Input>
-  <Output>
-    <Control name = "motor1" servo = "0"/>
-    <Control name = "aileron_left" servo = "2"/>
-    <Control name = "aileron_right" servo = "3" />
-    <Control name = "rudder" servo = "4" />
-  </Output>
+  <ThrowPlane pitch="20" accel_x="4" time="0.6"/>
 </setup>

@@ -18,7 +18,7 @@
     <Mode name = "Disarm" aux = "4" value = "1000"/>
     <Mode name = "Launch on" aux = "8" value = "2000"/>
     <Mode name = "Launch off" aux = "8" value = "900"/>
-    <Mode name = "Acro" value = "900"/>
+    <Mode name = "Acro" aux = "5" value = "900"/>
     <Mode name = "Angle" aux = "5" value = "1100"/>
     <Mode name = "Horizon" aux = "5" value = "1200"/>
     <Mode name = "PSAS" aux = "5" value = "1300"/>
